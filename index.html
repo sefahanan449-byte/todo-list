@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>my todo list</h1>
+    <div id="form"></div>
+    <form >
+        <input type="text" placeholder="type todo here">
+        <input type="submit" value="create todo">
+    </form>
+     <div id="todos"></div>
+     <style>
+        h1{
+            text-align: center;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            text-decoration: 2px green underline;
+        }
+        input{
+              font-size: 1.2rem;
+              text-align: center;
+              padding: 8px;
+              border-radius: 8px;
+              border: none;
+              background-color:orchid;
+           }   
+        div#form{
+            text-align: center;
+        }   
+
+        .todo{
+            text-align: center;
+            margin: 10px auto;
+            width: 50%;
+            background-color: plum;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+     </style>
+     <script>
+        // storing frequently used dom elements in variables
+        const input = document.querySelector("input[type='text']")
+        const form = document.querySelector("form")
+        const todoDiv = document.querySelector("#todos")
+
+        //array for storing todos
+       const todos = loadTodos()
+
+       //function to save todos to localstorage
+        function saveTodos(){
+        const todoJSON = JSON.stringify(todos)
+        localStorage.setItem("todos",todoJSON)
+       }
+       //function to load todos
+        function loadTodos(){
+            const todoJSON = localStorage.getItem("todos")
+
+            if (todoJSON){
+                return JSON.parse(todoJSON)
+            }
+
+            return[]
+        }
+
+       //a function that populates todos
+       function populateTodos(){
+        // clear out the todo div
+        todoDiv.innerHTML = ""
+    
+            //loop and populate todos
+        for (const todo of todos){
+            const checkBox = document.createElement("input")
+             checkBox.type = "checkbox"
+             checkBox.className = "check"
+             checkBox.checked = todo.completed
+
+            const p = document.createElement("p")
+            p.className =
+            "flex-1 bg-pink-300 rounded-lg p-2 text-center";
+            p.innerText = todo.text
+
+            const deleteBtn = document.createElement("button")
+                     deleteBtn.innerText = "Delete"
+                     deleteBtn.className= "delete";
+
+                     const editBtn = document.createElement("button")
+                      editBtn.innerText = "Edit"
+                      editBtn.className = "edit"
+                     
+                     
+            todoDiv.append(checkBox);        
+            todoDiv.append(p);
+            todoDiv.append(editBtn)
+            todoDiv.append(deleteBtn);
+
+            
+
+
+            //setup ability to erase todo
+            const index = todos.indexOf(todo)
+            deleteBtn.dataset.index=index
+            editBtn.dataset.index=index
+            checkBox.dataset.index=index
+            
+                    
+                
+            
+        }
+
+saveTodos()
+
+       }
+
+
+       function  addTodos(newTodo){
+        //push the new todo  into array
+        todos.push({
+            text:newTodo,
+            completed:false
+        })
+        //update the screen
+        populateTodos()
+       }
+
+      function handlesubmit(event){
+          event.preventDefault()
+
+          const text = input.value
+
+          if(text==="")return;
+
+          addTodos(text);
+          input.value="";
+      }
+
+      form.addEventListener("submit",handlesubmit)
+      
+
+       todoDiv.addEventListener("click", function(event) {
+
+    if (event.target.classList.contains("delete")) {
+        const index = event.target.dataset.index;
+        todos.splice(index,1)
+        saveTodos();
+        populateTodos();
+        // Delete code goes here
+    }
+
+    if (event.target.classList.contains("edit")) {
+        const index = event.target.dataset.index;
+        const newText = prompt("Edit your todo:",todos[index].text);
+        if (newText !== null && newText.trim()!==""){
+            todos[index].text = newText;
+
+        saveTodos();
+        populateTodos();
+        // Edit code goes here
+    }
+    }
+
+  })
+todoDiv.addEventListener("change", function(event){
+
+    if(event.target.classList.contains("check")){
+        const index = event.target.dataset.index;
+        todos[index].completed = event.target.checked;
+        saveTodos();
+        populateTodos();
+        // checkbox code
+        }
+
+       })
+
+populateTodos()
+
+
+     </script>
+</body>
+</html>
